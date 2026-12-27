@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carta de la juguería</title>
+<meta name="claude:search" content="Carta digital de una juguería con jugos y acompañamientos: empanadas, triples y panes rellenos. El cliente elige con o sin azúcar y con o sin leche, arma su pedido y lo envía por WhatsApp. Portada amarilla con vasos de jugo dibujados. También: menú, catálogo, carrito de pedidos.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffc72c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="portada">
+  <div class="ancho">
+    <div>
+      <img id="logo" alt="" hidden>
+      <h1 id="nombre">Juguería</h1>
+      <p id="frase"></p>
+      <a class="boton" href="#carta">Ver la carta</a>
+      <p id="ejemplo" class="chico" hidden>Vista previa: la lista es de ejemplo y faltan los precios.</p>
+    </div>
+    <div id="ilustracion"></div>
+  </div>
+</header>
+
+<nav aria-label="Categorías"><div class="ancho" id="categorias"></div></nav>
+
+<main class="ancho" id="carta">
+  <label class="buscar"><span>Buscar en la carta</span><input id="buscar" type="search" placeholder="Fresa, piña, empanada" autocomplete="off"></label>
+  <div id="lista"></div>
+  <p id="vacio" hidden>No encontramos ese producto. Prueba con otra palabra.</p>
+</main>
+
+<footer><div class="ancho"><strong id="pie"></strong><p id="datos"></p></div></footer>
+
+<button id="ver-pedido" class="barra" hidden></button>
+
+<dialog id="producto" aria-labelledby="p-nombre"><form method="dialog" id="p-form"></form></dialog>
+
+<dialog id="pedido" aria-labelledby="t-pedido">
+  <div class="cabeza"><h2 id="t-pedido">Tu pedido</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
+  <ul id="lineas"></ul>
+  <form id="cliente" novalidate>
+    <label>Tu nombre<input id="c-nombre" autocomplete="name" maxlength="60"></label>
+    <fieldset id="c-entrega"></fieldset>
+    <label id="l-direccion" hidden>Dirección y referencia<input id="c-direccion" autocomplete="street-address" maxlength="160"></label>
+    <fieldset id="c-pago"></fieldset>
+    <label>Comentario (opcional)<textarea id="c-nota" rows="2" maxlength="300"></textarea></label>
+  </form>
+  <p class="total"><span>Total</span><strong id="total"></strong></p>
+  <p class="chico" id="aviso-delivery" hidden>El costo del delivery se confirma por WhatsApp.</p>
+  <p id="error" role="alert"></p>
+  <a id="enviar" class="boton whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+  <p class="chico">Se abrirá WhatsApp con tu pedido escrito. Falta que presiones enviar.</p>
+  <button type="button" id="vaciar" class="texto">Vaciar pedido</button>
+</dialog>
+
+<script src="carta.js"></script>
+<script src="dibujos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

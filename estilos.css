@@ -1,0 +1,97 @@
+:root{color-scheme:light;--mango:#ffc72c;--betarraga:#7a1244;--tinta:#3a0a22;--gris:#75596a;--linea:#ecdfe5;--verde:#157a43}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body.con-pedido{padding-bottom:84px}
+h1,h2,h3,p,ul,fieldset{margin:0;padding:0;border:0}
+h1,h2{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.05}
+h1{font-size:clamp(42px,7vw,72px)}
+h2{font-size:28px}
+img,svg{display:block;max-width:100%}
+button,input,textarea{font:inherit;color:inherit}
+button,a,label{touch-action:manipulation}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #d9306f;outline-offset:2px}
+.ancho{max-width:1240px;margin-inline:auto;padding-inline:max(16px,4vw)}
+.chico{font-size:14px;color:var(--gris)}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border:0;border-radius:999px;background:var(--betarraga);color:#fff;font-weight:700;text-decoration:none}
+
+.portada{background:var(--mango);overflow:hidden}
+.portada .ancho{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:24px}
+.portada .ancho>div:first-child{display:grid;gap:14px;justify-items:start;padding-block:28px}
+.portada p{font-size:19px;line-height:1.35}
+.portada .chico{font-size:14px;color:var(--tinta)}
+#logo{max-height:110px}
+#ilustracion{align-self:end}
+#ilustracion svg{overflow:visible}
+
+nav{position:sticky;top:0;z-index:2;background:var(--betarraga)}
+nav .ancho{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;display:flex;align-items:center;min-height:56px;padding-inline:14px;color:#fff;font-weight:600;text-decoration:none;box-shadow:inset 0 0 0 var(--mango)}
+nav a[aria-current]{box-shadow:inset 0 -5px 0 var(--mango)}
+nav a:focus-visible{outline-color:var(--mango);outline-offset:-4px}
+
+main{padding-block:24px 56px;min-height:60vh}
+.buscar{display:block;max-width:420px}
+label>span{display:block;font-weight:600}
+input:not([type=radio]),textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:10px 14px;border:2px solid var(--linea);border-radius:12px;background:#fff;font-weight:400}
+section{margin-top:36px}
+section ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;margin-top:16px;list-style:none}
+.item{display:flex;flex-direction:column;width:100%;height:100%;padding:0;border:0;border-radius:20px;background:#fff;text-align:left;overflow:hidden;box-shadow:0 0 0 2px var(--linea)}
+.item:hover{box-shadow:0 0 0 3px var(--betarraga)}
+.figura{display:grid;place-items:end center;height:180px;width:100%;background:color-mix(in srgb,var(--c) 34%,#fff)}
+.figura svg{height:164px}
+.figura img{width:100%;height:100%;object-fit:cover}
+.info{display:flex;flex-direction:column;flex:1;gap:2px;width:100%;padding:14px 16px 16px}
+.info b{font-size:18px}
+.info .chico{flex:1}
+.precio{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:700}
+.mas{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--mango);font-size:26px;font-weight:600;line-height:1}
+.item:disabled{cursor:not-allowed}
+.item:disabled .figura{filter:grayscale(1);opacity:.55}
+
+footer{background:var(--mango);padding-block:28px}
+footer strong{font:400 24px "Lilita One",Figtree,sans-serif}
+
+.barra{position:fixed;z-index:3;inset:auto 16px 16px;max-width:560px;margin-inline:auto;display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:8px 22px;border:0;border-radius:999px;background:var(--betarraga);color:#fff;font-weight:700;box-shadow:0 6px 24px #3a0a2259}
+
+dialog{width:min(520px,100%);max-width:none;max-height:92dvh;margin:auto;padding:20px;border:0;border-radius:24px;color:inherit;background:#fff;overflow-y:auto}
+dialog::backdrop{background:#3a0a22a6}
+.cabeza{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cerrar{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#f8f0f4;font-size:26px;line-height:1}
+fieldset{margin-top:16px}
+legend{padding:0 0 6px;font-weight:600}
+.fichas{display:flex;flex-wrap:wrap;gap:8px}
+.fichas label{position:relative}
+.fichas input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.fichas span{display:flex;align-items:center;min-height:44px;padding:6px 16px;border:2px solid var(--linea);border-radius:999px;font-weight:600}
+.fichas input:checked+span{background:var(--betarraga);border-color:var(--betarraga);color:#fff}
+.fichas input:focus-visible+span{outline:3px solid #d9306f;outline-offset:2px}
+.cantidad{display:flex;align-items:center;gap:4px;font-weight:700}
+.cantidad button{width:44px;height:44px;border:0;border-radius:50%;background:var(--mango);font-size:24px;line-height:1}
+.cantidad output,.cantidad span{min-width:32px;text-align:center}
+.agregar{display:flex;gap:16px;margin-top:22px}
+.agregar .boton{flex:1}
+#lineas{list-style:none;margin-top:8px}
+#lineas li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding-block:12px;border-bottom:2px solid var(--linea)}
+#lineas li>strong{text-align:right}
+#cliente>label{display:block;margin-top:16px;font-weight:600}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:20px;font-size:20px;font-weight:700}
+.total strong{font-size:26px}
+#error{color:#b3122f;font-weight:600}
+.whatsapp{width:100%;margin-block:12px 8px;background:var(--verde)}
+.texto{display:block;min-height:44px;margin:4px auto 0;border:0;background:none;text-decoration:underline}
+
+@media(max-width:640px){
+  .portada .ancho{grid-template-columns:minmax(0,1fr);gap:0}
+  .portada .ancho>div:first-child{padding-block:24px 8px}
+  #ilustracion{margin-inline:-16px}
+  section ul{grid-template-columns:minmax(0,1fr);gap:12px}
+  .item{flex-direction:row}
+  .figura{width:112px;height:auto;min-height:132px;flex:none}
+  .figura svg{height:122px}
+  .info{padding:12px 14px}
+  dialog{margin:auto 0 0;border-radius:24px 24px 0 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
