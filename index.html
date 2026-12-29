@@ -2,61 +2,120 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Carta de la juguería</title>
-<meta name="claude:search" content="Carta digital de una juguería con jugos y acompañamientos: empanadas, triples y panes rellenos. El cliente elige con o sin azúcar y con o sin leche, arma su pedido y lo envía por WhatsApp. Portada amarilla con vasos de jugo dibujados. También: menú, catálogo, carrito de pedidos.">
+<title>Juguería Irma</title>
+<meta name="claude:search" content="Carta digital de Juguería Irma con jugos con y sin leche, extractos, sándwiches, triple, empanada y queque, con precios y horario. El cliente elige con o sin azúcar y con o sin leche, arma su pedido y lo envía por WhatsApp. La portada amarilla tiene un carrusel flotante con un vaso de jugo, empanada, panes, triple y queque; al tocar uno, la página baja hasta ese producto. También: menú, catálogo, carrito de pedidos.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffc72c">
+<link rel="icon" type="image/svg+xml" href="fotos/icono.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 <header class="portada">
   <div class="ancho">
-    <div>
-      <img id="logo" alt="" hidden>
-      <h1 id="nombre">Juguería</h1>
+    <div class="titulo">
+      <h1><img id="logo" src="fotos/logo.svg" alt="Juguería Irma" width="2538" height="1306"></h1>
+      <p id="lema"></p>
       <p id="frase"></p>
-      <a class="boton" href="#carta">Ver la carta</a>
-      <p id="ejemplo" class="chico" hidden>Vista previa: la lista es de ejemplo y faltan los precios.</p>
+      <p class="acciones"><a class="boton" href="#carta">Ver la carta</a>
+      <a class="lugar" href="#ubicacion"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.500 15 12 22 12 22s7.500-7 7.500-12.500A7.500 7.500 0 0 0 12 2Zm0 10.200a2.700 2.700 0 1 1 0-5.400 2.700 2.700 0 0 1 0 5.400Z"/></svg>Dónde estamos</a></p>
+      <p id="horario"></p>
     </div>
-    <div id="ilustracion"></div>
   </div>
+  <div id="carrusel" role="group" aria-label="Productos destacados. Usa las flechas para moverlos."></div>
+  <button type="button" id="pausa" aria-label="Pausar movimiento"></button>
 </header>
 
-<nav aria-label="Categorías"><div class="ancho" id="categorias"></div></nav>
+<nav aria-label="Filtrar la carta"><div class="ancho" id="filtros"></div></nav>
 
-<main class="ancho" id="carta">
+<div class="ancho tienda" id="carta">
+<aside id="panel" aria-labelledby="t-panel">
+  <div class="cabeza"><h2 id="t-panel">Tu pedido</h2><span class="bolsa"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 8h14l1 12.500H4L5 8Zm3.500 2.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><b data-t="cantidad"></b></span></div>
+  <p id="panel-vacio">Aún no agregas nada. Elige un producto de la carta y aparecerá aquí.</p>
+  <ul class="lineas" id="panel-lineas"></ul>
+  <button type="button" class="texto" id="ver-mas" hidden></button>
+  <div class="cuenta" id="panel-cuenta">
+    <p class="parcial"><span>Productos</span><span data-t="productos"></span></p>
+    <p class="parcial"><span>Delivery</span><span data-t="delivery"></span></p>
+    <p class="total"><span data-t="rotulo"></span><strong data-t="total"></strong></p>
+    <p class="cerrado" hidden></p>
+    <button type="button" class="boton" id="panel-seguir">Continuar</button>
+  </div>
+</aside>
+<main>
   <label class="buscar"><span>Buscar en la carta</span><input id="buscar" type="search" placeholder="Fresa, piña, empanada" autocomplete="off"></label>
   <div id="lista"></div>
   <p id="vacio" hidden>No encontramos ese producto. Prueba con otra palabra.</p>
 </main>
+</div>
 
-<footer><div class="ancho"><strong id="pie"></strong><p id="datos"></p></div></footer>
+<section class="opinion" id="opinion">
+  <div class="ancho">
+    <h2>Califícanos</h2>
+    <a id="calificar" target="_blank" rel="noopener"><span class="estrellas" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span class="boton">Calificar en Google</span></a>
+  </div>
+</section>
 
-<button id="ver-pedido" class="barra" hidden></button>
+<section class="ubicacion" id="ubicacion">
+  <div class="ancho">
+    <div>
+      <h2>Dónde estamos</h2>
+      <p id="datos"></p>
+      <p id="atencion"></p>
+      <p>Hacemos delivery desde aquí. El costo depende de la distancia, desde <strong id="desde-delivery"></strong>.</p>
+      <p class="acciones"><a class="boton" id="como-llegar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.500 15 12 22 12 22s7.500-7 7.500-12.500A7.500 7.500 0 0 0 12 2Zm0 10.200a2.700 2.700 0 1 1 0-5.400 2.700 2.700 0 0 1 0 5.400Z"/></svg>Cómo llegar</a>
+      <a class="lugar" id="ver-maps" target="_blank" rel="noopener">Ver en Google Maps</a></p>
+    </div>
+    <div class="mapa" id="mapa-local" role="region" aria-label="Mapa con la ubicación de la juguería"></div>
+  </div>
+</section>
+
+<footer><div class="ancho"><strong id="pie"></strong><p id="lema-pie"></p></div></footer>
+
+<button type="button" id="ver-pedido" class="barra" hidden><span class="bolsa"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 8h14l1 12.500H4L5 8Zm3.500 2.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><b data-t="cantidad"></b></span><span>Ver mi pedido</span><strong data-t="productos"></strong></button>
 
 <dialog id="producto" aria-labelledby="p-nombre"><form method="dialog" id="p-form"></form></dialog>
 
 <dialog id="pedido" aria-labelledby="t-pedido">
-  <div class="cabeza"><h2 id="t-pedido">Tu pedido</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
-  <ul id="lineas"></ul>
+  <div class="cabeza"><button type="button" class="cerrar" id="volver" aria-label="Volver a mi pedido"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></svg></button><h2 id="t-pedido">Tu pedido</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
+  <div class="cuerpo">
+  <div id="productos-pedido">
+    <ul class="lineas" id="lineas"></ul>
+    <button type="button" id="vaciar" class="texto">Vaciar pedido</button>
+  </div>
   <form id="cliente" novalidate>
     <label>Tu nombre<input id="c-nombre" autocomplete="name" maxlength="60"></label>
-    <fieldset id="c-entrega"></fieldset>
-    <label id="l-direccion" hidden>Dirección y referencia<input id="c-direccion" autocomplete="street-address" maxlength="160"></label>
+    <div id="c-ubicacion">
+      <p class="rotulo">¿Dónde te lo llevamos?</p>
+      <button type="button" class="boton" id="gps"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.500 15 12 22 12 22s7.500-7 7.500-12.500A7.500 7.500 0 0 0 12 2Zm0 10.200a2.700 2.700 0 1 1 0-5.400 2.700 2.700 0 0 1 0 5.400Z"/></svg><span>Usar mi ubicación</span></button>
+      <p class="chico" id="ayuda-mapa">O toca tu casa en el mapa. Puedes arrastrar el marcador.</p>
+      <div class="mapa" id="mapa-cliente" role="region" aria-label="Mapa para marcar dónde entregar"></div>
+      <p id="distancia" role="status"></p>
+    </div>
+    <label>Dirección y referencia<input id="c-direccion" autocomplete="street-address" maxlength="160"></label>
     <fieldset id="c-pago"></fieldset>
     <label>Comentario (opcional)<textarea id="c-nota" rows="2" maxlength="300"></textarea></label>
+    <div class="resumen">
+      <p class="parcial"><span>Productos</span><span data-t="productos"></span></p>
+      <p class="parcial"><span>Delivery</span><span data-t="delivery"></span></p>
+      <p class="chico">Se abrirá WhatsApp con tu pedido escrito. Falta que presiones enviar.</p>
+    </div>
   </form>
-  <p class="total"><span>Total</span><strong id="total"></strong></p>
-  <p class="chico" id="aviso-delivery" hidden>El costo del delivery se confirma por WhatsApp.</p>
-  <p id="error" role="alert"></p>
-  <a id="enviar" class="boton whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-  <p class="chico">Se abrirá WhatsApp con tu pedido escrito. Falta que presiones enviar.</p>
-  <button type="button" id="vaciar" class="texto">Vaciar pedido</button>
+  </div>
+  <div class="pie">
+    <p class="cerrado" hidden></p>
+    <p id="error" role="alert"></p>
+    <p class="total" id="total-productos"><span>Productos</span><strong data-t="productos"></strong></p>
+    <p class="total" id="total-final"><span data-t="rotulo"></span><strong data-t="total"></strong></p>
+    <button type="button" id="seguir" class="boton">Continuar</button>
+    <a id="enviar" class="boton whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+  </div>
 </dialog>
 
 <script src="carta.js"></script>
-<script src="dibujos.js"></script>
+<script src="etiqueta.js"></script>
+<script src="mapa.js"></script>
 <script src="app.js"></script>
+<script src="carrusel.js"></script>
 </body>
 </html>
