@@ -11,6 +11,13 @@
   // Con menos de 1000 px no hay espacio para el panel: el pedido va en la barra de abajo.
   const celular = matchMedia("(max-width: 999px)");
 
+  // Revisa todo lo que llega de fuera (datos guardados o enlace): producto vigente, tamaño, opciones y cantidad.
+  const lineaValida = l => {
+    const p = productos.get(l?.id);
+    return !!p && !p.agotado && typeof l.tam === "string" && Object.hasOwn(p.precios, l.tam) && Number.isInteger(l.cant) && l.cant >= 1 && l.cant <= 50
+      && Array.isArray(l.ops) && (l.ing === undefined || Array.isArray(l.ing) && new Set(l.ing).size === l.ing.length) && opcionesValidas(l);
+  };
+  const ubicacionValida = u => Number.isFinite(u?.lat) && Number.isFinite(u?.lng) && Math.abs(u.lat) <= 90 && Math.abs(u.lng) <= 180;
   const opcionesValidas = l => {
     const p = productos.get(l.id), ops = p.opciones || [], todos = [...(p.ingredientes || []), ...(p.mezcla || [])];
     if (p.ingredientes ? !l.ing?.length || !l.ing.every(x => todos.includes(x)) : l.ing?.length) return false;
@@ -23,9 +30,9 @@
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE)) || {};
     // Se descarta lo que ya no está en la carta o se agotó.
-    lineas = (g.lineas || []).filter(l => productos.has(l.id) && !productos.get(l.id).agotado && l.tam in productos.get(l.id).precios
-      && opcionesValidas(l));
-    cliente = g.cliente || {};
+    lineas = (Array.isArray(g.lineas) ? g.lineas : []).filter(lineaValida).slice(0, 60).map(({ id, tam, ops, ing = [], cant }) => ({ id, tam, ops, ing, cant }));
+    for (const [k, largo] of [["nombre", 60], ["direccion", 160], ["nota", 300], ["pago", 20]]) if (typeof g.cliente?.[k] === "string") cliente[k] = g.cliente[k].slice(0, largo);
+    if (ubicacionValida(g.cliente?.ubicacion)) cliente.ubicacion = { lat: g.cliente.ubicacion.lat, lng: g.cliente.ubicacion.lng };
   } catch {}
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ lineas, cliente })); } catch {} };
   // Con leche puede costar distinto.
@@ -328,6 +335,52 @@
   vigia.observe($("mapa-local"));
 
   const totalFinal = () => total() + (envio()?.precio ?? NaN);
+
+  // ---------- Comprobar un pedido ----------
+  // El cliente puede editar el mensaje de WhatsApp. Este enlace lleva solo productos y cantidades, nunca precios:
+  // al abrirlo, la página calcula el total con los precios de carta.js.
+  const publicada = location.protocol === "https:" && self === top;
+  const codigo = () => lineas.map(l => {
+    const p = productos.get(l.id), todos = [...(p.ingredientes || []), ...(p.mezcla || [])];
+    return [l.id, Object.keys(p.precios).indexOf(l.tam), l.ops.map((v, i) => OPCIONES[p.opciones[i]].valores.indexOf(v)).join("") || "n",
+      (l.ing || []).map(x => todos.indexOf(x).toString(36)).join("") || "n", l.cant].join(".");
+  }).join("_") + (cliente.ubicacion ? `~${cliente.ubicacion.lat}~${cliente.ubicacion.lng}` : "");
+  const enlaceComprobar = () => `${location.origin}${location.pathname}#pedido=${codigo()}`;
+  // Devuelve null si el código está incompleto o tiene algo que no existe en la carta.
+  function leerCodigo(c) {
+    if (c.length > 6000) return null;
+    const [items, lat, lng, ...sobra] = c.split("~");
+    const leidas = items.split("_").map(x => {
+      const [id, t, o, g, n, ...resto] = x.split("."), p = productos.get(id);
+      if (!p || resto.length || !/^\d{1,2}$/.test(n)) return null;
+      const todos = [...(p.ingredientes || []), ...(p.mezcla || [])], ops = o === "n" ? [] : [...o];
+      const l = { id, tam: Object.keys(p.precios)[t], ops: ops.map((v, i) => OPCIONES[p.opciones?.[i]]?.valores[v]), ing: g === "n" ? [] : [...g].map(v => todos[parseInt(v, 36)]), cant: +n };
+      return lineaValida(l) ? l : null;
+    });
+    const u = lat === undefined ? null : { lat: +lat, lng: +lng };
+    return sobra.length || leidas.length > 60 || leidas.includes(null) || (u && (!lat || !lng || !ubicacionValida(u))) ? null : { lineas: leidas, u };
+  }
+  function comprobar() {
+    if (!location.hash.startsWith("#pedido=")) return;
+    const d = $("comprobar"), r = leerCodigo(location.hash.slice(8));
+    let h = `<p class="cerrado">Este enlace no es válido o está incompleto. No aceptes el pedido sin revisar los precios.</p>`;
+    if (r) {
+      const suma = r.lineas.reduce((s, l) => s + precio(l), 0), e = r.u && Envio.calcular(r.u);
+      h = `<ul class="lineas">${r.lineas.map(l => `<li><span class="mini" style="--c:${esc(productos.get(l.id).color || "#ffc72c")}">${figura(productos.get(l.id))}</span>
+        <span class="que"><b>${l.cant} x ${esc(titulo(l))}</b><span class="chico">${esc(detalle(l))}</span></span><span></span><strong>${soles(precio(l))}</strong></li>`).join("")}</ul>
+        <p class="parcial"><span>Productos</span><span>${soles(suma)}</span></p>
+        <p class="parcial"><span>Delivery${e ? ` (${e.km.toFixed(2)} km aprox.)` : ""}</span><span>${soles(e?.precio ?? NaN)}</span></p>
+        <p class="total"><span>Total correcto</span><strong>${soles(suma + (e?.precio ?? NaN))}</strong></p>
+        ${r.u ? `<a class="lugar" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.u.lat},${r.u.lng}">Ver dónde se entrega</a>` : ""}
+        <p class="cerrado">Compara los productos, la ubicación y el total con el mensaje de WhatsApp. Si no coinciden, vale lo que dice aquí.</p>`;
+    }
+    $("comprobar-datos").innerHTML = h;
+    document.querySelectorAll("dialog[open]").forEach(x => { if (x !== d) x.close(); });
+    if (!d.open) d.showModal();
+  }
+  addEventListener("hashchange", comprobar);
+  $("comprobar").addEventListener("close", () => history.replaceState(null, "", location.pathname + location.search));
+
   function mensaje() {
     const e = envio(), u = cliente.ubicacion;
     const t = k => (cliente[k] || "").trim();
@@ -341,6 +394,7 @@
       ...(u ? [`Ubicación: https://www.google.com/maps?q=${u.lat},${u.lng}`] : []),
       `Pago: ${cliente.pago}`,
       ...(t("nota") ? [`Comentario: ${t("nota")}`] : []),
+      ...(publicada ? ["", `Comprobar precios: ${enlaceComprobar()}`] : []),
     ].join("\n");
   }
 
@@ -442,4 +496,5 @@
   $("vaciar").addEventListener("click", () => { lineas = []; actualizar(); });
 
   actualizar();
+  comprobar();
 }

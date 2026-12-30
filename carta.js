@@ -8,7 +8,7 @@ const NEGOCIO = {
   logo: "fotos/logo.svg",
   lema: "Exactamente lo que esperabas.",
   frase: "Delivery por WhatsApp",
-  whatsapp: "51923987603", // con código de país (51) y sin espacios
+  whatsapp: "51947851232", // con código de país (51) y sin espacios
   // Horario de atención, en hora de Lima. Días: 0 domingo, 1 lunes, 2 martes... 6 sábado.
   horario: { abre: "06:30", cierra: "13:30", dias: [0, 1, 2, 3, 4, 5, 6] },
   direccion: "",          // ejemplo: "Jr. Los Olivos 123"
