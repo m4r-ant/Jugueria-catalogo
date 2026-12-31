@@ -6,6 +6,9 @@
   // Los jugos que van con y sin leche reciben la pregunta; los demás no.
   for (const p of CARTA.flatMap(c => c.productos)) if (p.leche === "ambas") p.opciones = ["leche", ...(p.opciones || [])];
   const productos = new Map(CARTA.flatMap(c => c.productos).map(p => [p.id, p]));
+  // El vaso descartable se cobra aparte y se muestra en su propia línea.
+  const conVaso = new Set(DESCARTABLE ? CARTA.filter(c => c.vaso).flatMap(c => c.productos).map(p => p.id) : []);
+  const cuantosVasos = ls => ls.reduce((s, l) => s + (conVaso.has(l.id) ? l.cant : 0), 0);
   const sinTildes = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const CLAVE = "jugueria-pedido";
   // Con menos de 1000 px no hay espacio para el panel: el pedido va en la barra de abajo.
@@ -90,7 +93,7 @@
     <li data-buscar="${esc(sinTildes([p.nombre, p.detalle, c.titulo, ...(p.ingredientes || []), ...(p.mezcla || [])].join(" ")))}"><button type="button" class="item${c.leche === "Con leche" ? " claro" : ""}" data-id="${esc(p.id)}" data-leche="${c.leche || ""}" ${p.agotado ? "disabled" : ""}>
       <span class="figura" style="--c:${esc(p.color || "#ffc72c")}">${figura(p)}</span>
       <span class="info"><b>${esc(p.nombre)}</b><span class="chico">${esc(p.detalle)}</span>
-      <span class="precio">${p.agotado ? "Agotado" : desde(p, c.leche) + '<span class="mas" aria-hidden="true">+</span>'}</span></span>
+      <span class="precio">${p.agotado ? "Agotado" : `<span>${desde(p, c.leche)}${conVaso.has(p.id) ? `<small>+ ${soles(DESCARTABLE)} por el vaso</small>` : ""}</span>` + '<span class="mas" aria-hidden="true">+</span>'}</span></span>
     </button></li>`).join("")}</ul></section>`).join("");
 
   let filtro = -1;
@@ -192,6 +195,7 @@
       <button type="button" class="bajar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 9 7 7 7-7"/></svg></button>
       <div class="cabeza"><h2 id="p-nombre">${esc(p.nombre)}</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
       <p class="chico">${esc(p.detalle)}</p>
+      ${conVaso.has(p.id) ? `<p class="aviso-vaso">Se suman <b>${soles(DESCARTABLE)}</b> por el vaso descartable.</p>` : ""}
       <fieldset ${tams.length < 2 ? "hidden" : ""}>${fichas("tam", "Tamaño", tams.map(t => [t, p.precios[t] === null ? t : `${t} ${soles(p.precios[t])}`]), tams[0])}</fieldset>
       ${ops.map(o => `<fieldset>${fichas(o, OPCIONES[o].nombre, OPCIONES[o].valores.map(v => [v, o === "leche" && p.preciosLeche && tams.length === 1 ? `${v} ${soles(preciosDe(p, v)[tams[0]])}` : v]), o === "leche" ? b.dataset.leche : OPCIONES[o].obligatoria ? null : OPCIONES[o].valores[0])}</fieldset>`).join("")}
       ${p.ingredientes ? `<fieldset>${casillas("Elige tus ingredientes", p.ingredientes)}</fieldset>` : ""}
@@ -204,7 +208,7 @@
       f.querySelector("output").textContent = cant;
       const unidad = preciosDe(p, f.elements.leche?.value)[f.elements.tam.value], sinIng = p.ingredientes && !elegidos().length;
       const falta = ops.find(o => !f.elements[o].value);
-      f.querySelector(".boton").textContent = falta ? "Elige: " + OPCIONES[falta].valores.join(" o ").toLowerCase() : sinIng ? "Elige tus ingredientes" : "Agregar" + (unidad === null ? "" : " · " + soles(unidad * cant).replace(" ", "\u00a0"));
+      f.querySelector(".boton").textContent = falta ? "Elige: " + OPCIONES[falta].valores.join(" o ").toLowerCase() : sinIng ? "Elige tus ingredientes" : "Agregar" + (unidad === null ? "" : " · " + soles((unidad + (conVaso.has(p.id) ? DESCARTABLE : 0)) * cant).replace(" ", "\u00a0"));
     };
     f.onchange = pintar;
     f.onclick = ev => {
@@ -298,6 +302,8 @@
   const detalle = l => [...l.ops, ...(l.ing || [])].join(", ");
   const titulo = l => productos.get(l.id).nombre + (Object.keys(productos.get(l.id).precios).length > 1 ? ` (${l.tam.toLowerCase()})` : "");
   const total = () => lineas.reduce((s, l) => s + precio(l), 0);
+  const vasos = (ls = lineas) => cuantosVasos(ls) * DESCARTABLE;
+  const textoVasos = (ls = lineas) => `Vasos descartables (${cuantosVasos(ls)} x ${soles(DESCARTABLE)})`;
 
   // ---------- Ubicación de entrega ----------
   let mapaCliente = null, mapaFallo = false;
@@ -339,7 +345,7 @@
   }, { rootMargin: "300px" });
   vigia.observe($("mapa-local"));
 
-  const totalFinal = () => total() + (envio()?.precio ?? NaN);
+  const totalFinal = () => total() + vasos() + (envio()?.precio ?? NaN);
 
   // ---------- Comprobar un pedido ----------
   // El cliente puede editar el mensaje de WhatsApp. Este enlace lleva solo productos y cantidades, nunca precios:
@@ -374,8 +380,9 @@
       h = `<ul class="lineas">${r.lineas.map(l => `<li><span class="mini" style="--c:${esc(productos.get(l.id).color || "#ffc72c")}">${figura(productos.get(l.id))}</span>
         <span class="que"><b>${l.cant} x ${esc(titulo(l))}</b><span class="chico">${esc(detalle(l))}</span></span><span></span><strong>${soles(precio(l))}</strong></li>`).join("")}</ul>
         <p class="parcial"><span>Productos</span><span>${soles(suma)}</span></p>
+        ${vasos(r.lineas) ? `<p class="parcial"><span>${textoVasos(r.lineas)}</span><span>${soles(vasos(r.lineas))}</span></p>` : ""}
         <p class="parcial"><span>Delivery${e ? ` (${e.km.toFixed(2)} km aprox.)` : ""}</span><span>${soles(e?.precio ?? NaN)}</span></p>
-        <p class="total"><span>Total correcto</span><strong>${soles(suma + (e?.precio ?? NaN))}</strong></p>
+        <p class="total"><span>Total correcto</span><strong>${soles(suma + vasos(r.lineas) + (e?.precio ?? NaN))}</strong></p>
         ${r.u ? `<a class="lugar" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.u.lat},${r.u.lng}">Ver dónde se entrega</a>` : ""}
         <p class="cerrado">Compara los productos, la ubicación y el total con el mensaje de WhatsApp. Si no coinciden, vale lo que dice aquí.</p>`;
     }
@@ -393,6 +400,7 @@
       "Hola, quiero hacer este pedido:", "",
       ...lineas.flatMap(l => [`*${l.cant} x ${titulo(l)}*${Number.isFinite(precio(l)) ? " " + soles(precio(l)) : ""}`, ...(detalle(l) ? ["   " + detalle(l)] : [])]), "",
       ...(Number.isFinite(total()) ? [`Productos: ${soles(total())}`] : []),
+      ...(vasos() ? [`${textoVasos()}: ${soles(vasos())}`] : []),
       `Delivery: ${soles(e?.precio ?? NaN)}${e ? ` (${e.km.toFixed(2)} km aprox.)` : ""}`,
       `*Total: ${soles(totalFinal())}*`, "",
       `Dirección: ${t("direccion")}`,
@@ -442,9 +450,13 @@
     pintarLineas();
     poner("cantidad", n ? String(n) : "");
     poner("productos", soles(total()));
+    poner("subtotal", soles(total() + vasos()));
+    poner("texto-vasos", textoVasos());
+    poner("vasos", soles(vasos()));
+    document.querySelectorAll(".fila-vasos").forEach(x => { x.hidden = !vasos(); });
     poner("delivery", e ? soles(e.precio ?? NaN) : "Según tu ubicación");
     poner("rotulo", e || mapaFallo ? "Total" : "Total sin delivery");
-    poner("total", soles(e || mapaFallo ? totalFinal() : total()));
+    poner("total", soles(e || mapaFallo ? totalFinal() : total() + vasos()));
     $("distancia").textContent = !e ? "" : e.precio === null ? `Estás a ${e.km.toFixed(2)} km aprox. Coordinamos el delivery por WhatsApp.` : `Estás a ${e.km.toFixed(2)} km aprox. Delivery: ${soles(e.precio)}`;
     // Fuera del horario no hay enlace a WhatsApp.
     const enviar = $("enviar"), si = abierto();

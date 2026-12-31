@@ -35,11 +35,15 @@ const DELIVERY = {
   factorCalles: 1.3,  // las calles no van en línea recta: 1.3 suma 30 %
 };
 
+// Lo que se suma por cada vaso descartable, en soles. Con 0 no se cobra ni se muestra.
+const DESCARTABLE = 1;
+
 // Opciones que el cliente puede elegir. La primera sale marcada,
 // salvo que diga obligatoria: true (ahí el cliente tiene que elegir).
 const OPCIONES = {
   leche: { nombre: "Leche", valores: ["Sin leche", "Con leche"] }, // se pregunta sola, ver "leche" abajo
   azucar: { nombre: "Azúcar", valores: ["Con azúcar", "Sin azúcar"] },
+  temperatura: { nombre: "¿Cómo lo quieres?", valores: ["Helado", "Sin helar"] },
   relleno: { nombre: "Relleno", valores: ["Carne", "Pollo"], obligatoria: true },
   papas: { nombre: "Papas al hilo", valores: ["Con papas al hilo", "Sin papas al hilo"] },
   mayonesa: { nombre: "Mayonesa", valores: ["Con mayonesa", "Sin mayonesa"] },
@@ -58,38 +62,39 @@ const OPCIONES = {
 //   foto          imagen del producto, de preferencia con fondo transparente
 //   color         color de fondo de su tarjeta
 //   agotado       true para que se vea pero no se pueda pedir
+// En cada categoría, vaso: true suma el vaso descartable a cada producto.
 const VASO = "fotos/vaso.webp";
 // frutas: dibujos que salen junto al vaso. Cada nombre usa su imagen de fotos/frutas, sin tildes ni mayúsculas.
 const CARTA = [
-  { categoria: "Jugos", productos: [
-    { id: "papaya", nombre: "Papaya", detalle: "Papaya licuada", leche: "ambas", precios: { Vaso: 7 }, preciosLeche: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, frutas: ["Papaya"], color: "#ff8a4c" },
-    { id: "pina", nombre: "Piña", detalle: "Piña licuada", leche: "sin", precios: { Vaso: 7 }, opciones: ["azucar"], foto: VASO, frutas: ["Piña"], color: "#ffd83d" },
-    { id: "surtido", nombre: "Surtido", detalle: "Mezcla de frutas", leche: "sin", precios: { Vaso: 7 }, opciones: ["azucar"], foto: VASO, color: "#e2493f" },
-    { id: "melon", nombre: "Melón", detalle: "Melón licuado", leche: "sin", precios: { Vaso: 7 }, opciones: ["azucar"], foto: VASO, frutas: ["Melón"], color: "#b9dc7a" },
-    { id: "mango", nombre: "Mango", detalle: "Mango licuado", leche: "ambas", precios: { Vaso: 7 }, preciosLeche: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, frutas: ["Mango"], color: "#ffb02e" },
-    { id: "fresa", nombre: "Fresa", detalle: "Fresas licuadas", leche: "ambas", precios: { Vaso: 7 }, preciosLeche: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, frutas: ["Fresa"], color: "#f4647f" },
-    { id: "naranja", nombre: "Naranja", detalle: "Naranja exprimida", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar"], foto: VASO, frutas: ["Naranja"], color: "#ffa51f" },
-    { id: "melon-y-papaya", nombre: "Melón y papaya", detalle: "Melón y papaya", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar"], foto: VASO, frutas: ["Melón", "Papaya"], color: "#ffab6b" },
-    { id: "fresa-y-mango", nombre: "Fresa y mango", detalle: "Fresa y mango", leche: "ambas", precios: { Vaso: 8 }, preciosLeche: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, frutas: ["Fresa", "Mango"], color: "#ff8056" },
-    { id: "fresa-y-pina", nombre: "Fresa y piña", detalle: "Fresa y piña", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar"], foto: VASO, frutas: ["Fresa", "Piña"], color: "#ff8f7d" },
-    { id: "pina-y-naranja", nombre: "Piña y naranja", detalle: "Piña y naranja", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar"], foto: VASO, frutas: ["Piña", "Naranja"], color: "#ffc02e" },
-    { id: "papaya-y-naranja", nombre: "Papaya y naranja", detalle: "Papaya y naranja", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar"], foto: VASO, frutas: ["Papaya", "Naranja"], color: "#ff983a" },
-    { id: "mango-y-maracuya", nombre: "Mango y maracuyá", detalle: "Mango y maracuyá", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar"], foto: VASO, frutas: ["Mango", "Maracuyá"], color: "#ffbe1a" },
-    { id: "pina-y-maracuya", nombre: "Piña y maracuyá", detalle: "Piña y maracuyá", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar"], foto: VASO, frutas: ["Piña", "Maracuyá"], color: "#f7d12b" },
-    { id: "papaya-y-limon", nombre: "Papaya y limón", detalle: "Papaya y limón", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar"], foto: VASO, frutas: ["Papaya", "Limón"], color: "#f59a50" },
-    { id: "tuna-y-pina", nombre: "Tuna y piña", detalle: "Tuna y piña", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar"], foto: VASO, frutas: ["Tuna", "Piña"], color: "#cfd95a" },
-    { id: "arandano-con-leche", nombre: "Arándano con leche", detalle: "Arándanos y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, frutas: ["Arándano"], color: "#8d7bd0" },
-    { id: "guanabana-con-leche", nombre: "Guanábana con leche", detalle: "Guanábana y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, frutas: ["Guanábana"], color: "#dfe6cf" },
-    { id: "platano-con-leche", nombre: "Plátano con leche", detalle: "Plátano y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, frutas: ["Plátano"], color: "#f3d27a" },
-    { id: "especial", nombre: "Especial", detalle: "El especial de la casa", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, color: "#c98a5e" },
-    { id: "lucuma-con-leche", nombre: "Lúcuma con leche", detalle: "Lúcuma y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, frutas: ["Lúcuma"], color: "#eda743" },
-    { id: "platano-y-lucuma", nombre: "Plátano y lúcuma", detalle: "Plátano, lúcuma y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, frutas: ["Plátano", "Lúcuma"], color: "#efbf62" },
-    { id: "fresa-y-platano", nombre: "Fresa y plátano", detalle: "Fresa, plátano y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar"], foto: VASO, frutas: ["Fresa", "Plátano"], color: "#f7a3a0" },
+  { categoria: "Jugos", vaso: true, productos: [
+    { id: "papaya", nombre: "Papaya", detalle: "Papaya licuada", leche: "ambas", precios: { Vaso: 7 }, preciosLeche: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Papaya"], color: "#ff8a4c" },
+    { id: "pina", nombre: "Piña", detalle: "Piña licuada", leche: "sin", precios: { Vaso: 7 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Piña"], color: "#ffd83d" },
+    { id: "surtido", nombre: "Surtido", detalle: "Mezcla de frutas", leche: "sin", precios: { Vaso: 7 }, opciones: ["azucar", "temperatura"], foto: VASO, color: "#e2493f" },
+    { id: "melon", nombre: "Melón", detalle: "Melón licuado", leche: "sin", precios: { Vaso: 7 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Melón"], color: "#b9dc7a" },
+    { id: "mango", nombre: "Mango", detalle: "Mango licuado", leche: "ambas", precios: { Vaso: 7 }, preciosLeche: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Mango"], color: "#ffb02e" },
+    { id: "fresa", nombre: "Fresa", detalle: "Fresas licuadas", leche: "ambas", precios: { Vaso: 7 }, preciosLeche: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Fresa"], color: "#f4647f" },
+    { id: "naranja", nombre: "Naranja", detalle: "Naranja exprimida", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Naranja"], color: "#ffa51f" },
+    { id: "melon-y-papaya", nombre: "Melón y papaya", detalle: "Melón y papaya", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Melón", "Papaya"], color: "#ffab6b" },
+    { id: "fresa-y-mango", nombre: "Fresa y mango", detalle: "Fresa y mango", leche: "ambas", precios: { Vaso: 8 }, preciosLeche: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Fresa", "Mango"], color: "#ff8056" },
+    { id: "fresa-y-pina", nombre: "Fresa y piña", detalle: "Fresa y piña", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Fresa", "Piña"], color: "#ff8f7d" },
+    { id: "pina-y-naranja", nombre: "Piña y naranja", detalle: "Piña y naranja", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Piña", "Naranja"], color: "#ffc02e" },
+    { id: "papaya-y-naranja", nombre: "Papaya y naranja", detalle: "Papaya y naranja", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Papaya", "Naranja"], color: "#ff983a" },
+    { id: "mango-y-maracuya", nombre: "Mango y maracuyá", detalle: "Mango y maracuyá", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Mango", "Maracuyá"], color: "#ffbe1a" },
+    { id: "pina-y-maracuya", nombre: "Piña y maracuyá", detalle: "Piña y maracuyá", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Piña", "Maracuyá"], color: "#f7d12b" },
+    { id: "papaya-y-limon", nombre: "Papaya y limón", detalle: "Papaya y limón", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Papaya", "Limón"], color: "#f59a50" },
+    { id: "tuna-y-pina", nombre: "Tuna y piña", detalle: "Tuna y piña", leche: "sin", precios: { Vaso: 8 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Tuna", "Piña"], color: "#cfd95a" },
+    { id: "arandano-con-leche", nombre: "Arándano con leche", detalle: "Arándanos y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Arándano"], color: "#8d7bd0" },
+    { id: "guanabana-con-leche", nombre: "Guanábana con leche", detalle: "Guanábana y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Guanábana"], color: "#dfe6cf" },
+    { id: "platano-con-leche", nombre: "Plátano con leche", detalle: "Plátano y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Plátano"], color: "#f3d27a" },
+    { id: "especial", nombre: "Especial", detalle: "El especial de la casa", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, color: "#c98a5e" },
+    { id: "lucuma-con-leche", nombre: "Lúcuma con leche", detalle: "Lúcuma y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Lúcuma"], color: "#eda743" },
+    { id: "platano-y-lucuma", nombre: "Plátano y lúcuma", detalle: "Plátano, lúcuma y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Plátano", "Lúcuma"], color: "#efbf62" },
+    { id: "fresa-y-platano", nombre: "Fresa y plátano", detalle: "Fresa, plátano y leche", leche: "con", precios: { Vaso: 9 }, opciones: ["azucar", "temperatura"], foto: VASO, frutas: ["Fresa", "Plátano"], color: "#f7a3a0" },
   ]},
-  { categoria: "Extractos", productos: [
-    { id: "extracto", nombre: "Extracto", detalle: "Zanahoria, manzana, piña o betarraga, en la combinación que quieras", precios: { Chico: 5, Grande: 8 }, foto: VASO, frutas: ["Zanahoria", "Manzana", "Betarraga"], color: "#ffd0a0",
+  { categoria: "Extractos", vaso: true, productos: [
+    { id: "extracto", nombre: "Extracto", detalle: "Zanahoria, manzana, piña o betarraga, en la combinación que quieras", precios: { Chico: 5, Grande: 8 }, opciones: ["temperatura"], foto: VASO, frutas: ["Zanahoria", "Manzana", "Betarraga"], color: "#ffd0a0",
       ingredientes: ["Zanahoria", "Manzana", "Piña", "Betarraga"], mezcla: ["Apio", "Pepinillo", "Perejil", "Espinaca", "Kion", "Cúrcuma", "Limón"] },
-    { id: "extracto-verde", nombre: "Extracto verde", detalle: "Apio, pepinillo, espinaca, perejil y más, en la combinación que quieras", precios: { Chico: 5, Grande: 8 }, foto: VASO, frutas: ["Apio", "Pepinillo", "Espinaca"], color: "#d6eaa6",
+    { id: "extracto-verde", nombre: "Extracto verde", detalle: "Apio, pepinillo, espinaca, perejil y más, en la combinación que quieras", precios: { Chico: 5, Grande: 8 }, opciones: ["temperatura"], foto: VASO, frutas: ["Apio", "Pepinillo", "Espinaca"], color: "#d6eaa6",
       ingredientes: ["Apio", "Pepinillo", "Perejil", "Espinaca", "Kion", "Cúrcuma", "Limón", "Manzana", "Piña"], mezcla: ["Zanahoria", "Betarraga"] },
   ]},
   { categoria: "Sándwiches", productos: [

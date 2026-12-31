@@ -18,6 +18,7 @@ Todo se edita en `carta.js`: nombre, número de WhatsApp, horario, medios de pag
 - Calificación: las estrellas llevan a Google Maps. El enlace está en `LOCAL.calificar`.
 - Jugos con y sin leche: `leche: "sin"`, `"con"` o `"ambas"`. Con `"ambas"` el jugo sale en las dos listas y se pregunta al cliente.
 - Precios: `{ Vaso: 7 }` o, con varios tamaños, `{ Vaso: 7, Jarra: 13 }`.
+- Vaso descartable: `DESCARTABLE` es lo que se suma por cada vaso. Se aplica a las categorías con `vaso: true`.
 - Producto agotado: agrega `agotado: true`.
 
 - Horario: `horario` dentro de `NEGOCIO`. Fuera de hora se puede armar el pedido, pero no enviarlo por WhatsApp.

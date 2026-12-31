@@ -71,7 +71,9 @@ section ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr)
 .info b{font-size:18px}
 .info .chico{flex:1}
 .precio{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:700}
-.mas{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--mango);font-size:26px;font-weight:600;line-height:1}
+.precio small{display:block;color:var(--gris);font-size:13px;font-weight:600}
+.aviso-vaso{margin-top:8px;padding:6px 12px;border-radius:12px;background:#fff1c4;font-size:14px}
+.mas{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--mango);font-size:26px;font-weight:600;line-height:1}
 .item:disabled{cursor:not-allowed}
 .item:disabled .figura{filter:grayscale(1);opacity:.55}
 
@@ -234,7 +236,8 @@ dialog[open]::backdrop{animation:aclara .3s}
 }
 @media(max-width:640px){
   #producto .bajar{position:absolute;z-index:1;top:10px;left:50%;margin-left:-38px;background:#fff}
-  .escena{height:calc(min(300px,34dvh) + 48px);padding-top:48px}
+  .escena{height:calc(min(220px,25dvh) + 48px);padding-top:48px}
+  .escena>*{--h:calc(min(220px,25dvh)*.92)}
 }
 @media(min-width:641px) and (max-width:999px){#producto .bajar{display:none}}
 @media(min-width:1000px){

@@ -35,7 +35,7 @@
   <ul class="lineas" id="panel-lineas"></ul>
   <button type="button" class="texto" id="ver-mas" hidden></button>
   <div class="cuenta" id="panel-cuenta">
-    <p class="parcial"><span>Productos</span><span data-t="productos"></span></p>
+    <p class="parcial"><span>Productos</span><span data-t="productos"></span></p><p class="parcial fila-vasos" hidden><span data-t="texto-vasos"></span><span data-t="vasos"></span></p>
     <p class="parcial"><span>Delivery</span><span data-t="delivery"></span></p>
     <p class="total"><span data-t="rotulo"></span><strong data-t="total"></strong></p>
     <p class="cerrado" hidden></p>
@@ -72,7 +72,7 @@
 
 <footer><div class="ancho"><strong id="pie"></strong><p id="lema-pie"></p></div></footer>
 
-<button type="button" id="ver-pedido" class="barra" hidden><span class="bolsa"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 8h14l1 12.500H4L5 8Zm3.500 2.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><b data-t="cantidad"></b></span><span>Ver mi pedido</span><strong data-t="productos"></strong></button>
+<button type="button" id="ver-pedido" class="barra" hidden><span class="bolsa"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 8h14l1 12.500H4L5 8Zm3.500 2.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><b data-t="cantidad"></b></span><span>Ver mi pedido</span><strong data-t="subtotal"></strong></button>
 
 <dialog id="producto" aria-labelledby="p-nombre"><form method="dialog" id="p-form"></form></dialog>
 
@@ -97,7 +97,7 @@
     <fieldset id="c-pago"></fieldset>
     <details id="comentario"><summary>Agregar un comentario</summary><textarea id="c-nota" rows="2" maxlength="300" aria-label="Comentario"></textarea></details>
     <div class="resumen">
-      <p class="parcial"><span>Productos</span><span data-t="productos"></span></p>
+      <p class="parcial"><span>Productos</span><span data-t="productos"></span></p><p class="parcial fila-vasos" hidden><span data-t="texto-vasos"></span><span data-t="vasos"></span></p>
       <p class="parcial"><span>Delivery</span><span data-t="delivery"></span></p>
       <p class="chico">Se abrirá WhatsApp con tu pedido escrito. Falta que presiones enviar.</p>
     </div>
