@@ -31,7 +31,7 @@
     const g = JSON.parse(localStorage.getItem(CLAVE)) || {};
     // Se descarta lo que ya no está en la carta o se agotó.
     lineas = (Array.isArray(g.lineas) ? g.lineas : []).filter(lineaValida).slice(0, 60).map(({ id, tam, ops, ing = [], cant }) => ({ id, tam, ops, ing, cant }));
-    for (const [k, largo] of [["nombre", 60], ["direccion", 160], ["nota", 300], ["pago", 20]]) if (typeof g.cliente?.[k] === "string") cliente[k] = g.cliente[k].slice(0, largo);
+    for (const [k, largo] of [["direccion", 160], ["nota", 300], ["pago", 20]]) if (typeof g.cliente?.[k] === "string") cliente[k] = g.cliente[k].slice(0, largo);
     if (ubicacionValida(g.cliente?.ubicacion)) cliente.ubicacion = { lat: g.cliente.ubicacion.lat, lng: g.cliente.ubicacion.lng };
   } catch {}
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ lineas, cliente })); } catch {} };
@@ -189,6 +189,7 @@
     const p = productos.get(b.dataset.id), tams = Object.keys(p.precios), ops = p.opciones || [];
     let cant = 1;
     $("p-form").innerHTML = `<div class="escena${b.classList.contains("claro") ? " claro" : ""}" style="--c:${esc(p.color || "#ffc72c")}">${figura(p).replaceAll('loading="lazy"', "")}</div>
+      <button type="button" class="bajar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 9 7 7 7-7"/></svg></button>
       <div class="cabeza"><h2 id="p-nombre">${esc(p.nombre)}</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
       <p class="chico">${esc(p.detalle)}</p>
       <fieldset ${tams.length < 2 ? "hidden" : ""}>${fichas("tam", "Tamaño", tams.map(t => [t, p.precios[t] === null ? t : `${t} ${soles(p.precios[t])}`]), tams[0])}</fieldset>
@@ -290,7 +291,9 @@
   delete cliente.entrega; // de una versión anterior, cuando se podía recoger
   if (!NEGOCIO.pagos.includes(cliente.pago)) cliente.pago = NEGOCIO.pagos[0];
   $("c-pago").innerHTML = fichas("pago", "¿Cómo vas a pagar?", NEGOCIO.pagos.map(v => [v, v]), cliente.pago);
-  for (const k of ["nombre", "direccion", "nota"]) $("c-" + k).value = cliente[k] || "";
+  for (const k of ["direccion", "nota"]) $("c-" + k).value = cliente[k] || "";
+  $("comentario").open = !!cliente.nota;
+  $("mapa-cliente").hidden = $("ayuda-mapa").hidden = true;
 
   const detalle = l => [...l.ops, ...(l.ing || [])].join(", ");
   const titulo = l => productos.get(l.id).nombre + (Object.keys(productos.get(l.id).precios).length > 1 ? ` (${l.tam.toLowerCase()})` : "");
@@ -306,6 +309,8 @@
   }
   function abrirMapa() {
     if (mapaCliente) return;
+    $("mapa-cliente").hidden = $("ayuda-mapa").hidden = false;
+    $("en-mapa").hidden = true;
     mapaCliente = Envio.elegir($("mapa-cliente"), cliente.ubicacion, ponerUbicacion);
     mapaCliente.catch(() => {
       mapaFallo = true; mapaCliente = null;
@@ -315,13 +320,13 @@
   }
   $("gps").addEventListener("click", () => {
     const texto = $("gps").querySelector("span"), listo = t => { $("gps").disabled = false; texto.textContent = "Usar mi ubicación"; if (t) $("ayuda-mapa").textContent = t; };
-    const fallo = () => listo(mapaFallo ? "No pudimos leer tu ubicación. Escribe tu dirección y coordinamos el delivery por WhatsApp." : "No pudimos leer tu ubicación. Toca tu casa en el mapa.");
+    const fallo = () => { abrirMapa(); listo(mapaFallo ? "No pudimos leer tu ubicación. Escribe tu dirección y coordinamos el delivery por WhatsApp." : "No pudimos leer tu ubicación. Toca tu casa en el mapa."); };
     if (!navigator.geolocation) return fallo();
     $("gps").disabled = true; texto.textContent = "Buscando…";
     navigator.geolocation.getCurrentPosition(g => {
       const p = { lat: g.coords.latitude, lng: g.coords.longitude };
       ponerUbicacion(p);
-      mapaCliente?.then(m => m.poner(p)).catch(() => {});
+      if (mapaCliente) mapaCliente.then(m => m.poner(p)).catch(() => {}); else abrirMapa();
       listo(mapaFallo ? "" : g.coords.accuracy > 100 ? "La ubicación es aproximada. Arrastra el marcador hasta tu puerta." : "Si no es exacto, arrastra el marcador hasta tu puerta.");
     }, fallo, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   });
@@ -385,7 +390,7 @@
     const e = envio(), u = cliente.ubicacion;
     const t = k => (cliente[k] || "").trim();
     return [
-      `Hola, soy ${t("nombre")}. Quiero hacer este pedido:`, "",
+      "Hola, quiero hacer este pedido:", "",
       ...lineas.flatMap(l => [`*${l.cant} x ${titulo(l)}*${Number.isFinite(precio(l)) ? " " + soles(precio(l)) : ""}`, ...(detalle(l) ? ["   " + detalle(l)] : [])]), "",
       ...(Number.isFinite(total()) ? [`Productos: ${soles(total())}`] : []),
       `Delivery: ${soles(e?.precio ?? NaN)}${e ? ` (${e.km.toFixed(2)} km aprox.)` : ""}`,
@@ -399,6 +404,7 @@
   }
 
   const limite = () => innerHeight < 780 ? 3 : 4; // productos que muestra el panel antes de "Ver más"
+  const LIMITE_CELULAR = 3; // lo mismo, en el carrito del celular
   let todo = false, pintadas = "";
   const BASURA = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13"/></svg>';
   const filaDe = (l, i) => {
@@ -410,12 +416,15 @@
   };
   function pintarLineas() {
     const filas = lineas.map(filaDe).reverse(), sobran = filas.length - limite();
-    if (sobran < 1) todo = false;
+    if (filas.length <= (celular.matches ? LIMITE_CELULAR : limite())) todo = false;
     // Escribir el nombre o la dirección no cambia la lista, así que no se vuelve a dibujar.
-    const clave = filas.join("") + todo + limite();
+    const clave = filas.join("") + todo + limite() + celular.matches;
     if (clave === pintadas) return;
     pintadas = clave;
-    $("lineas").innerHTML = filas.join("");
+    const corta = celular.matches && !todo && filas.length > LIMITE_CELULAR;
+    $("lineas").innerHTML = (corta ? filas.slice(0, LIMITE_CELULAR) : filas).join("");
+    $("ver-mas-pedido").hidden = !celular.matches || filas.length <= LIMITE_CELULAR;
+    $("ver-mas-pedido").textContent = todo ? "Ver menos" : `Ver más (${filas.length - LIMITE_CELULAR})`;
     $("panel-lineas").innerHTML = (todo ? filas : filas.slice(0, limite())).join("");
     $("ver-mas").hidden = sobran < 1;
     $("ver-mas").textContent = todo ? "Ver menos" : `Ver más (${sobran})`;
@@ -445,22 +454,17 @@
     if (!n && $("pedido").open) cerrar($("pedido"));
   }
 
-  // En el celular el pedido va en dos pasos: 1, los productos; 2, los datos de entrega. En la PC se ve todo junto.
-  function irAlPaso(n) {
-    const d = $("pedido");
-    d.dataset.paso = n;
+  function abrirPedido() {
     $("error").textContent = "";
-    $("t-pedido").textContent = n > 1 && celular.matches ? "Datos de entrega" : "Tu pedido";
-    d.querySelector(".cuerpo").scrollTop = 0;
-    if (n > 1 || !celular.matches) abrirMapa();
+    $("pedido").showModal();
+    $("pedido").querySelector(".cuerpo").scrollTop = 0;
+    // En el celular el mapa aparece cuando hace falta, para que el formulario sea corto.
+    if (!celular.matches || cliente.ubicacion) abrirMapa();
   }
-  function abrirPedido() { $("pedido").showModal(); irAlPaso(1); }
   $("ver-pedido").addEventListener("click", abrirPedido);
   $("panel-seguir").addEventListener("click", abrirPedido);
-  $("seguir").addEventListener("click", () => { irAlPaso(2); $("volver").focus(); });
-  $("volver").addEventListener("click", () => { irAlPaso(1); $("seguir").focus(); });
-  celular.addEventListener("change", () => { if ($("pedido").open) irAlPaso(+$("pedido").dataset.paso); });
-  addEventListener("resize", pintarLineas);
+  $("en-mapa").addEventListener("click", abrirMapa);
+  $("ver-mas-pedido").addEventListener("click", () => { todo = !todo; pintarLineas(); });
   $("ver-mas").addEventListener("click", () => { todo = !todo; pintarLineas(); });
 
   // La barra se oculta mientras el panel está a la vista.
@@ -485,13 +489,13 @@
   $("enviar").addEventListener("click", e => {
     // Se revisa la hora al tocar, por si cerró con la página abierta.
     if (!abierto()) { e.preventDefault(); pintarHorario(); actualizar(); return; }
-    const falta = !(cliente.nombre || "").trim() ? ["c-nombre", "Escribe tu nombre para enviar el pedido."]
-      : !cliente.ubicacion && !mapaFallo ? ["gps", "Marca tu ubicación para calcular el delivery."]
+    const falta = !cliente.ubicacion && !mapaFallo ? ["gps", "Marca tu ubicación para calcular el delivery."]
       : !(cliente.direccion || "").trim() ? ["c-direccion", "Escribe la dirección para el delivery."] : null;
     if (!falta) return;
     e.preventDefault();
     $("error").textContent = falta[1];
-    $(falta[0]).focus();
+    $(falta[0]).focus({ preventScroll: true });
+    $(falta[0]).scrollIntoView({ block: "center" });
   });
   $("vaciar").addEventListener("click", () => { lineas = []; actualizar(); });
 

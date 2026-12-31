@@ -55,7 +55,7 @@ const Envio = (() => {
 
   // Mapa del carrito: el cliente toca el mapa o arrastra su marcador.
   async function elegir(caja, inicial, alCambiar) {
-    const { ml, mapa } = await crear(caja, { scrollZoom: false });
+    const { ml, mapa } = await crear(caja, matchMedia("(pointer: coarse)").matches ? { cooperativeGestures: true } : { scrollZoom: false });
     let pin = null;
     const mostrar = p => {
       if (!pin) {

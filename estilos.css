@@ -206,7 +206,6 @@ dialog[open]::backdrop{animation:aclara .3s}
 @keyframes late{40%{transform:scale(1.35)}}
 @keyframes nueva{from{background:#fff1c4;transform:translateX(-14px)}}
 @keyframes asoma{from{transform:translateY(90px)}}
-@keyframes paso{from{opacity:0;transform:translateX(24px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::backdrop{animation:none!important;transition:none!important}}
 
 /* Ventana del pedido: cabecera y total fijos, lo demás se desplaza */
@@ -217,21 +216,31 @@ dialog[open]::backdrop{animation:aclara .3s}
 #pedido .cuerpo{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 16px}
 .pie{flex:none;padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:2px solid var(--linea)}
 .resumen{display:grid;gap:4px;margin-top:20px}
-#volver{display:grid;place-items:center}
+.bajar{display:none;place-items:center;width:76px;height:44px;padding:0;border:0;border-radius:999px;background:#f0e4f2;color:var(--morado)}
+.suave{background:#f0e4f2;color:var(--morado)}
+#c-ubicacion .boton{width:100%;margin-top:8px}
+#comentario{margin-top:12px}
+#comentario summary{display:flex;align-items:center;min-height:44px;color:var(--morado);font-weight:700;text-decoration:underline;cursor:pointer}
 @media(max-width:999px){
-  #pedido{height:92dvh;margin:auto auto 0;border-radius:24px 24px 0 0}
-  #pedido .cabeza{position:relative;padding-top:22px;touch-action:none}
-  #pedido .cabeza h2{font-size:clamp(22px,6.500vw,28px)}
-  #pedido .cabeza::before{content:"";position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#d9cbdc}
-  #pedido[data-paso="1"] :is(#cliente,#total-final,#enviar,#volver),#pedido[data-paso="2"] :is(#productos-pedido,#total-productos,#seguir){display:none}
-  #pedido[data-paso="2"] #cliente{animation:paso .28s ease-out}
+  dialog{max-height:86dvh}
+  #pedido{margin:auto auto 0;border-radius:24px 24px 0 0}
+  #pedido .cabeza{display:grid;grid-template-columns:1fr auto 1fr;padding-block:12px;touch-action:none}
+  #pedido .cabeza h2{font-size:clamp(20px,6vw,28px)}
+  #pedido .cabeza .cerrar{justify-self:end}
+  .bajar{display:grid}
+  #productos-pedido{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px}
+  #productos-pedido .lineas{width:100%}
+  #productos-pedido .texto{margin:0}
 }
+@media(max-width:640px){
+  #producto .bajar{position:absolute;z-index:1;top:10px;left:50%;margin-left:-38px;background:#fff}
+  .escena{height:calc(min(300px,34dvh) + 48px);padding-top:48px}
+}
+@media(min-width:641px) and (max-width:999px){#producto .bajar{display:none}}
 @media(min-width:1000px){
   #pedido{width:min(980px,94vw)}
   #pedido .cuerpo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px}
   #productos-pedido{position:sticky;top:0;align-self:start;max-height:calc(92dvh - 165px);overflow-y:auto;scrollbar-width:thin}
-  #cliente>label:first-child{margin-top:0}
-  #total-productos,#seguir,#volver{display:none}
   .pie{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 32px;align-items:center}
   .pie .boton{margin:0}
   #error,.pie .cerrado{grid-column:1/-1}

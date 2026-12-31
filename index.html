@@ -77,24 +77,25 @@
 <dialog id="producto" aria-labelledby="p-nombre"><form method="dialog" id="p-form"></form></dialog>
 
 <dialog id="pedido" aria-labelledby="t-pedido">
-  <div class="cabeza"><button type="button" class="cerrar" id="volver" aria-label="Volver a mi pedido"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></svg></button><h2 id="t-pedido">Tu pedido</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
+  <div class="cabeza"><h2 id="t-pedido">Tu pedido</h2><button type="button" class="bajar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 9 7 7 7-7"/></svg></button><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
   <div class="cuerpo">
   <div id="productos-pedido">
     <ul class="lineas" id="lineas"></ul>
+    <button type="button" class="texto" id="ver-mas-pedido" hidden></button>
     <button type="button" id="vaciar" class="texto">Vaciar pedido</button>
   </div>
   <form id="cliente" novalidate>
-    <label>Tu nombre<input id="c-nombre" autocomplete="name" maxlength="60"></label>
     <div id="c-ubicacion">
       <p class="rotulo">¿Dónde te lo llevamos?</p>
       <button type="button" class="boton" id="gps"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.500 15 12 22 12 22s7.500-7 7.500-12.500A7.500 7.500 0 0 0 12 2Zm0 10.200a2.700 2.700 0 1 1 0-5.400 2.700 2.700 0 0 1 0 5.400Z"/></svg><span>Usar mi ubicación</span></button>
+      <button type="button" class="boton suave" id="en-mapa">Marcar en el mapa</button>
       <p class="chico" id="ayuda-mapa">O toca tu casa en el mapa. Puedes arrastrar el marcador.</p>
       <div class="mapa" id="mapa-cliente" role="region" aria-label="Mapa para marcar dónde entregar"></div>
       <p id="distancia" role="status"></p>
     </div>
-    <label>Dirección y referencia<input id="c-direccion" autocomplete="street-address" maxlength="160"></label>
+    <label>Dirección y referencia<input id="c-direccion" enterkeyhint="done" autocomplete="street-address" maxlength="160"></label>
     <fieldset id="c-pago"></fieldset>
-    <label>Comentario (opcional)<textarea id="c-nota" rows="2" maxlength="300"></textarea></label>
+    <details id="comentario"><summary>Agregar un comentario</summary><textarea id="c-nota" rows="2" maxlength="300" aria-label="Comentario"></textarea></details>
     <div class="resumen">
       <p class="parcial"><span>Productos</span><span data-t="productos"></span></p>
       <p class="parcial"><span>Delivery</span><span data-t="delivery"></span></p>
@@ -105,9 +106,7 @@
   <div class="pie">
     <p class="cerrado" hidden></p>
     <p id="error" role="alert"></p>
-    <p class="total" id="total-productos"><span>Productos</span><strong data-t="productos"></strong></p>
-    <p class="total" id="total-final"><span data-t="rotulo"></span><strong data-t="total"></strong></p>
-    <button type="button" id="seguir" class="boton">Continuar</button>
+    <p class="total"><span data-t="rotulo"></span><strong data-t="total"></strong></p>
     <a id="enviar" class="boton whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
   </div>
 </dialog>
